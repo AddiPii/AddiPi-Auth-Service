@@ -54,16 +54,16 @@ export const registerUser = async (
             return res.status(400).json({error: 'All fields are required'})
         }
         email = email.toLowerCase().trim()
-        firstName.trim()
-        lastName.trim()
+        firstName = firstName.trim()
+        lastName = lastName.trim()
 
         if(!validator.isEmail(email)){
             return res.status(400).json({error: 'Bad format of e-mail'})
         }
-
-        const emailDomain: string = email.slice(-11)
         
-        if(emailDomain != '@uwr.edu.pl'){
+        const isUwrEmail = /@(.*\.)?uwr\.edu\.pl$/.test(email)
+        
+        if(!isUwrEmail){
             return res.status(400).json({error: 'Only Univeristy of Wroclaw members can use this service'})
         }
 
