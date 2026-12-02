@@ -7,7 +7,7 @@ import getLocalISO from "../helpers/getLocalISO"
 import { generateAccessToken, generateRefreshToken, revokeRefreshToken, storeRefreshToken, validateRefreshToken } from "../services/token-service"
 import jwt from 'jsonwebtoken'
 import { CONFIG } from "../config/config"
-import { genVerificationToken, sendVerificationEmail } from "../services/mailVerificationService"
+import { genVerificationToken, sendAdminNewUserNotification, sendVerificationEmail } from "../services/mailVerificationService"
 
 const REFRESH_TOKEN_COOKIE_NAME = 'refreshToken'
 const IS_PRODUCTION = process.env.NODE_ENV === 'production'
@@ -41,6 +41,20 @@ const parseCookies = (cookieHeader?: string): Record<string, string> => {
 
 const getRefreshTokenFromRequest = (req: Request): string | undefined => {
     return parseCookies(req.headers.cookie)[REFRESH_TOKEN_COOKIE_NAME]
+}
+
+const getAdminNotificationEmails = async (): Promise<string[]> => {
+    const query = `SELECT c.email FROM c WHERE c.role = @role`
+    const { resources } = await usersContainer.items.query<{ email?: string }>({
+        query,
+        parameters: [{ name: '@role', value: 'admin' }]
+    }).fetchAll()
+
+    const dbAdminEmails = resources
+        .map((admin) => admin.email?.trim().toLowerCase())
+        .filter((email): email is string => Boolean(email))
+
+    return Array.from(new Set([...dbAdminEmails, ...CONFIG.ADMIN_EMAILS]))
 }
 
 export const registerUser = async (
@@ -104,6 +118,18 @@ export const registerUser = async (
         await usersContainer.items.create(user)
 
         await sendVerificationEmail(email, verificationToken, firstName)
+
+        try {
+            const adminEmails = await getAdminNotificationEmails()
+            await sendAdminNewUserNotification(adminEmails, {
+                email: user.email,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                createdAt: user.createdAt,
+            })
+        } catch (notifyErr) {
+            console.error('Failed to send admin registration notification:', notifyErr)
+        }
 
         const { password: _, ...userWithoutPassword }: User = user
 
