@@ -269,7 +269,6 @@ export const verifyUser = async (
             console.log('Missing t')
             return res.status(401).json({error: 'Missing token'})
         }
-        token.trim()
 
         const decoded: JWTPayload = jwt.verify(token, CONFIG.JWT_SECRET) as JWTPayload
         console.log(decoded)

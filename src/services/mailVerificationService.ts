@@ -28,10 +28,9 @@ export const sendVerificationEmail = async (
 ): Promise<void> => {
     const transporter = createTransporter()
 
-    token.trim()
+    const trimmedToken = token.trim()
 
-    const verificationUrl: string = `
-    ${CONFIG.FRONTEND_URL}/verify-email?token=${token}`
+    const verificationUrl: string = `${CONFIG.FRONTEND_URL}/verify-email?token=${trimmedToken}`
 
     const mailOptions = {
         from: process.env.EMAIL_USER,
