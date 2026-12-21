@@ -264,14 +264,12 @@ export const verifyUser = async (
 ) => {
     try {
         let token = req.headers.authorization?.replace('Bearer ', '').trim()
-        console.log(token)
         if(!token){
             console.log('Missing t')
             return res.status(401).json({error: 'Missing token'})
         }
 
         const decoded: JWTPayload = jwt.verify(token, CONFIG.JWT_SECRET) as JWTPayload
-        console.log(decoded)
         res.json({ valid: true, user: decoded })
     } catch (err) {
         console.log('Invalid t')
@@ -322,19 +320,6 @@ export const verifyEmail = async (
         }
 
         await usersContainer.item(user.id, user.id).replace(updatedUser)
-
-        const accessToken: string = generateAccessToken(updatedUser)
-        const refreshToken: string = generateRefreshToken(updatedUser)
-        await storeRefreshToken(updatedUser.id, refreshToken)
-
-        const { password: _, ...userWithoutPassword } = updatedUser
-
-        // res.json({
-        //     message: 'Email verified successfully',
-        //     user: userWithoutPassword,
-        //     accessToken,
-        //     refreshToken
-        // })
 
         // Redirect back to frontend indicating success. Frontend may handle token if needed.
         res.redirect(`https://addipi.vercel.app/?verification_success=true&token=${token}`);

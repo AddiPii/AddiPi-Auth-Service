@@ -31,13 +31,14 @@ export const sendVerificationEmail = async (
     const trimmedToken = token.trim()
 
     const verificationUrl: string = `${CONFIG.FRONTEND_URL}/verify-email?token=${trimmedToken}`
+    const safeFirstName = escapeHtml(firstName)
 
     const mailOptions = {
         from: process.env.EMAIL_USER,
         to: email,
         subject: 'Verify your email address',
         html: `
-            <h1>Hello ${firstName}!</h1>
+            <h1>Hello ${safeFirstName}!</h1>
             <p>Thank you for registering. Please verify your email address by clicking the link below:</p>
             <a href="${verificationUrl}">Verify Email</a>
             <p>This link will expire in 7 days.</p>
