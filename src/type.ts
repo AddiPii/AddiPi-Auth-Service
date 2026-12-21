@@ -13,6 +13,7 @@ export interface configType {
     COSMOS_KEY: string,
     EMAIL_USER: string,
     EMAIL_PASSWORD: string,
+    ADMIN_EMAILS: string[],
     AUTH_SERVICE_URL: string,
     FRONTEND_URL: string,
     PORT: number,
